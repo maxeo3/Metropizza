@@ -35,7 +35,7 @@
         </div>
       </div>
       <span class="text-xs bg-amber-500/10 text-amber-400 border border-amber-500/20 px-3 py-1 rounded-full font-mono">
-        v6.2 Blend
+        v6.3 Blend
       </span>
     </div>
   </header>
@@ -68,10 +68,6 @@
               <div>
                 <label class="block text-xs font-medium text-slate-300 mb-1">Farina nel Prefermento (%)</label>
                 <input type="number" id="prefermentPct" value="50" min="10" max="100" step="5" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-white text-sm">
-              </div>
-              <div class="col-span-2">
-                <label class="block text-xs font-medium text-slate-300 mb-1">Temp. Prefermento maturo (°C)</label>
-                <input type="number" id="prefermentTemp" value="18" min="0" max="35" step="0.5" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-white text-sm">
               </div>
             </div>
           </div>
@@ -120,11 +116,6 @@
               <option value="sourdough">Lievito Madre (LM)</option>
             </select>
           </div>
-          <div>
-            <div class="flex justify-between text-xs font-medium mb-1"><span class="text-slate-400">Taratura Lievito</span><span class="text-amber-400 font-bold" id="yeastCalibVal">100%</span></div>
-            <input type="range" id="yeastCalib" min="50" max="200" step="5" value="100" class="w-full accent-amber-500 cursor-pointer">
-            <p class="text-[10px] text-slate-500 mt-1">Se i tuoi impasti lievitano troppo abbassa la taratura, se lievitano poco alzala. 100% = dose calcolata.</p>
-          </div>
           <div class="grid grid-cols-2 gap-4 pt-2 border-t border-slate-700/30">
             <div><label class="block text-xs font-medium text-slate-400 mb-1">Ore Temp. Ambiente</label><input type="number" id="hoursRoom" value="8" min="0" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-white"></div>
             <div><label class="block text-xs font-medium text-slate-400 mb-1">Temp. Ambiente (°C)</label><input type="number" id="tempRoom" value="20" min="10" max="38" step="0.5" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-white"></div>
@@ -152,25 +143,6 @@
           <button type="button" id="addBlendRowBtn" class="w-full py-2 bg-slate-900 border border-slate-700 rounded-xl text-xs text-amber-400 font-medium hover:bg-slate-800 transition">
             <i class="fa-solid fa-circle-plus"></i> Aggiungi un'altra farina al mix
           </button>
-        </div>
-
-        <!-- 5. Temperatura Impasto -->
-        <div class="bg-slate-800/50 border border-slate-700/50 rounded-2xl p-5 backdrop-blur space-y-4">
-          <h2 class="text-base font-semibold mb-2 text-slate-200 border-b border-slate-700/50 pb-2 flex items-center gap-2"><i class="fa-solid fa-droplet text-amber-500"></i> 5. Temperatura Impasto</h2>
-          <div class="grid grid-cols-2 gap-4">
-            <div><label class="block text-xs font-medium text-slate-400 mb-1">Temp. Farina (°C)</label><input type="number" id="flourTemp" value="20" min="0" max="40" step="0.5" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-white"></div>
-            <div><label class="block text-xs font-medium text-slate-400 mb-1">Impasto Finale Desiderato (°C)</label><input type="number" id="targetDoughTemp" value="24" min="15" max="32" step="0.5" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-white"></div>
-          </div>
-          <div>
-            <label class="block text-xs font-medium text-slate-400 mb-1">Metodo di impasto (riscaldamento per attrito)</label>
-            <select id="mixerType" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-white text-sm">
-              <option value="3">A mano (≈ +3°C)</option>
-              <option value="6">Impastatrice a forcella / braccia tuffanti (≈ +6°C)</option>
-              <option value="9">Planetaria (≈ +9°C)</option>
-              <option value="12">Spirale (≈ +12°C)</option>
-            </select>
-          </div>
-          <p class="text-[10px] text-slate-500">La temperatura dell'ambiente usata è quella della sezione 3. I valori di attrito sono indicativi: dipendono da durata e velocità dell'impasto.</p>
         </div>
 
       </section>
@@ -302,9 +274,8 @@
     // Parametri del calcolatore ricordati tra una sessione e l'altra
     const PARAM_FIELDS = [
       'numBalls', 'ballWeight', 'hydration', 'salt', 'oil',
-      'yeastType', 'yeastCalib', 'hoursRoom', 'tempRoom', 'hoursFridge', 'tempFridge',
-      'prefermentType', 'prefermentPct', 'prefermentTemp',
-      'flourTemp', 'targetDoughTemp', 'mixerType'
+      'yeastType', 'hoursRoom', 'tempRoom', 'hoursFridge', 'tempFridge',
+      'prefermentType', 'prefermentPct'
     ];
     let applyBoost = false; // usa l'idratazione consigliata per l'integrale
 
@@ -672,11 +643,6 @@
       updateMethodBadge();
       saveJSON('metropizza_params', getParams());
 
-      const flourT = parseFloat(flourTemp.value) || 0;
-      const targetT = parseFloat(targetDoughTemp.value) || 0;
-      const friction = parseFloat(mixerType.value) || 0;
-      const prefT = parseFloat(prefermentTemp.value) || 0;
-
       const totW = balls * bWeight;
       totalWeightDisplay.textContent = Math.round(totW) + ' g';
       totalHoursDisplay.textContent = (hR + hF) + ' h';
@@ -712,9 +678,7 @@
 
       // --- Lievito e ingredienti ---
       const yInfo = calculateYeast(hR, tR, hF, tF, yType);
-      const calibPct = parseFloat(yeastCalib.value) || 100;
-      yeastCalibVal.textContent = calibPct + '%';
-      const yPct = yInfo.pct * calibPct / 100;
+      const yPct = yInfo.pct;
 
       // Il lievito madre contiene già farina e acqua: non è massa aggiuntiva,
       // la sua parte di farina/acqua viene scalata da quella da aggiungere.
@@ -772,18 +736,7 @@
         ? ` Farina e acqua indicate sono quelle da aggiungere: tengono già conto del lievito madre (idratato al ${Math.round(LM_HYDRATION * 100)}%).`
         : '';
 
-      // Temperatura dell'acqua (metodo dei fattori): la somma delle temperature
-      // degli ingredienti + attrito deve dare N × temperatura desiderata
-      const waterTempRow = (waterT, cls) => {
-        let note = '';
-        if (waterT < 4) note = 'Molto fredda: usa acqua di frigo con ghiaccio, oppure abbassa la temperatura della farina.';
-        else if (waterT > 35) note = 'Molto calda: non superare i 35-40°C per non danneggiare il lievito.';
-        return `<div class="flex justify-between text-xs"><span>🌡️ Temperatura acqua</span><strong class="${cls}">${waterT.toFixed(1)} °C</strong></div>`
-          + (note ? `<p class="text-[10px] text-amber-300/90">${note}</p>` : '');
-      };
-
       let prefInfo = null;
-      let waterTemp;
 
       if (method === 'direct') {
         const flourToAdd = flourTot - lmFlour;
@@ -792,8 +745,6 @@
           showInvalid("Troppo lievito madre", "Il lievito madre calcolato contiene più acqua di quella prevista dall'idratazione. Aumenta l'idratazione o i tempi di lievitazione.");
           return;
         }
-
-        waterTemp = 3 * targetT - flourT - tR - friction;
 
         recipeOutputContainer.innerHTML = `
           <div>
@@ -807,7 +758,6 @@
               <li class="flex justify-between items-center bg-slate-900/60 p-3 rounded-xl border border-slate-700/30"><span>🧂 Sale</span><span class="text-amber-400 font-bold">${saltTot.toFixed(1)} g</span></li>
               <li class="flex justify-between items-center bg-slate-900/60 p-3 rounded-xl border border-slate-700/30"><span>🧫 ${yLabel}</span><span class="text-amber-400 font-bold">${fmtGrams(yeastTot)} g</span></li>
               <li class="flex justify-between items-center bg-slate-900/60 p-3 rounded-xl border border-slate-700/30"><span>🫒 Olio</span><span class="text-amber-400 font-bold">${oilTot.toFixed(1)} g</span></li>
-              <li class="bg-slate-900/60 p-3 rounded-xl border border-slate-700/30 space-y-1">${waterTempRow(waterTemp, 'text-amber-400')}</li>
             </ul>
           </div>
         `;
@@ -854,7 +804,6 @@
         }
 
         prefInfo = { type: pType, pct: prefPct, flour: prefFlour, water: prefWater, yeast: prefYeast };
-        waterTemp = 4 * targetT - flourT - tR - prefT - friction;
 
         const row = (label, value, cls) => `<div class="flex justify-between text-xs"><span>${label}</span><strong class="${cls}">${value} g</strong></div>`;
 
@@ -874,7 +823,6 @@
             ${row('🧂 Sale', saltTot.toFixed(1), 'text-emerald-400')}
             ${finalYeast > 0.005 ? row(`🧫 ${yLabel}`, fmtGrams(finalYeast), 'text-emerald-400') : ''}
             ${row('🫒 Olio', oilTot.toFixed(1), 'text-emerald-400')}
-            ${waterTempRow(waterTemp, 'text-emerald-400')}
           </div>
         `;
         processTip.textContent = `Prepara ${pArt} ${pName} (Fase 1) e ${pType === 'biga' ? 'lasciala' : 'lascialo'} maturare. Poi aggiungi gli ingredienti della Fase 2, con sale e olio per ultimi.` + lmNote;
@@ -884,7 +832,7 @@
         method, numBalls: balls, ballWeight: bWeight, totalWeight: totW,
         hydration: hyd, salt: slt, oil: ol, blendDesc: blendDescription.join(', '), blendW: finalBlendW,
         flourTot, waterTot, saltTot, yeastTot, oilTot, totalHours: hR + hF,
-        yeastType: yType, preferment: prefInfo, waterTemp,
+        yeastType: yType, preferment: prefInfo,
         params: getParams(),
         blend: activeBlend.map(b => ({ ...b }))
       };

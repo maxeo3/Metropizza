@@ -2,7 +2,7 @@
 
 Calcolatore professionale per impasti pizza con supporto Blend Farine, calcolo automatico del lievito, metodo diretto e indiretto, archivio ricette e gestione catalogo farine.
 
-![version](https://img.shields.io/badge/version-6.2-orange) ![PWA](https://img.shields.io/badge/PWA-enabled-green) ![offline](https://img.shields.io/badge/offline-ready-blue)
+![version](https://img.shields.io/badge/version-6.3-orange) ![PWA](https://img.shields.io/badge/PWA-enabled-green) ![offline](https://img.shields.io/badge/offline-ready-blue)
 
 ## 📋 Panoramica
 
@@ -11,8 +11,7 @@ MetroPizza è una web application progettata per pizzaioli, appassionati e profe
 - Impasto diretto
 - Impasto indiretto (Biga e Poolish)
 - Blend di farine (fino a 4 farine)
-- Calcolo automatico del lievito, con taratura personale
-- Calcolo della temperatura dell'acqua
+- Calcolo automatico del lievito
 - Gestione farine personalizzate
 - Archivio ricette, ricaricabili nel calcolatore
 - Backup: esportazione e importazione dei dati
@@ -33,7 +32,7 @@ Calcolo classico dell'impasto. L'utente inserisce:
 - olio
 - tempi e temperature
 
-Il sistema genera automaticamente farina totale (con ripartizione per ogni farina del blend), acqua, sale, olio, lievito necessario e temperatura dell'acqua.
+Il sistema genera automaticamente farina totale (con ripartizione per ogni farina del blend), acqua, sale, olio e lievito necessario.
 
 ### Metodo Indiretto
 
@@ -47,7 +46,7 @@ Le dosi di lievito sono per il lievito fresco; con il lievito secco vengono divi
 L'utente sceglie il tipo di prefermento e la percentuale di farina da usare nel prefermento. Il sistema divide gli ingredienti tra:
 
 - **Fase 1 – Prefermento:** farina (ripartita per blend), acqua, lievito
-- **Fase 2 – Impasto finale:** farina (ripartita per blend), acqua, sale, lievito residuo, olio, temperatura dell'acqua
+- **Fase 2 – Impasto finale:** farina (ripartita per blend), acqua, sale, lievito residuo, olio
 
 **Controllo di compatibilità:** se il prefermento richiede più acqua di quella prevista dall'idratazione totale (ad esempio Poolish al 70% con idratazione al 65%), la ricetta non viene mostrata. Compare un avviso con la percentuale massima di farina utilizzabile nel prefermento.
 
@@ -134,28 +133,6 @@ Supporta:
 - Lievito Madre (LM)
 
 Il quantitativo viene adattato in funzione di ore e temperatura ambiente e di ore e temperatura frigorifero.
-
-**Taratura lievito (50%–200%):** la formula è un modello generale, ma ogni lievito, farina e frigorifero si comporta in modo diverso. Se i tuoi impasti lievitano troppo abbassa la taratura, se lievitano poco alzala. Il valore viene ricordato e moltiplica la dose calcolata.
-
-**Lievito madre:** il LM contiene già farina e acqua, quindi non è un ingrediente da sommare al peso. L'app considera un lievito madre solido idratato al 50% e mostra **farina e acqua da aggiungere**, già al netto di quelle contenute nel LM. Il peso totale dell'impasto resta quello impostato.
-
-## 🌡️ Temperatura dell'acqua
-
-Per ottenere l'impasto alla temperatura desiderata, l'app calcola la temperatura dell'acqua con il metodo dei fattori:
-
-```
-Diretto:   T acqua = 3 × T impasto − T farina − T ambiente − attrito
-Indiretto: T acqua = 4 × T impasto − T farina − T ambiente − T prefermento − attrito
-```
-
-| Metodo di impasto                    | Attrito indicativo |
-|--------------------------------------|--------------------|
-| A mano                               | +3°C               |
-| Forcella / braccia tuffanti          | +6°C               |
-| Planetaria                           | +9°C               |
-| Spirale                              | +12°C              |
-
-I valori di attrito dipendono da durata e velocità dell'impasto. Se la temperatura calcolata è sotto i 4°C l'app suggerisce acqua con ghiaccio, sopra i 35°C avvisa di non danneggiare il lievito.
 
 ## ⭐ Catalogo Farine
 
@@ -245,6 +222,10 @@ Il valore corretto è più vicino al comportamento reale dell'impasto.
 - Service Worker
 - Progressive Web App
 
+## 📝 Novità versione 6.3
+
+- Rimossi la taratura del lievito e il calcolo della temperatura dell'acqua, per mantenere il calcolatore più semplice.
+
 ## 📝 Novità versione 6.2
 
 - **Backup:** esportazione e importazione dei dati in un file JSON.
@@ -252,8 +233,6 @@ Il valore corretto è più vicino al comportamento reale dell'impasto.
 - **Carica ricetta:** dall'archivio si possono ricaricare parametri e blend di una ricetta salvata.
 - **Idratazione consigliata:** con farina integrale si può applicare con un clic.
 - **Blend:** ora fino a 4 farine.
-- **Temperatura dell'acqua:** calcolata per metodo diretto e indiretto.
-- **Taratura lievito:** per adattare la dose ai propri risultati reali.
 - **Licenza:** aggiunto il file `LICENSE` (MIT).
 
 ## 📝 Novità versione 6.1
@@ -276,6 +255,7 @@ Il valore corretto è più vicino al comportamento reale dell'impasto.
 - [ ] Database farine professionali
 - [ ] Supporto Licoli
 - [ ] Supporto Pasta Madre Solida configurabile
+- [ ] Calcolo temperatura finale impasto
 - [ ] Gestione impasti ad alta idratazione
 - [ ] Esportazione PDF
 - [ ] Condivisione ricette
