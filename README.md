@@ -2,7 +2,7 @@
 
 Calcolatore professionale per impasti pizza con supporto Blend Farine, calcolo automatico del lievito, metodo diretto e indiretto, archivio ricette e gestione catalogo farine.
 
-![version](https://img.shields.io/badge/version-6.3-orange) ![PWA](https://img.shields.io/badge/PWA-enabled-green) ![offline](https://img.shields.io/badge/offline-ready-blue)
+![version](https://img.shields.io/badge/version-6.4-orange) ![PWA](https://img.shields.io/badge/PWA-enabled-green) ![offline](https://img.shields.io/badge/offline-ready-blue)
 
 ## 📋 Panoramica
 
@@ -136,13 +136,28 @@ Il quantitativo viene adattato in funzione di ore e temperatura ambiente e di or
 
 ## ⭐ Catalogo Farine
 
-L'utente può creare, modificare ed eliminare farine personalizzate e inserirle nei preferiti (anche quelle predefinite). I preferiti compaiono in cima alle liste.
+Il catalogo si trova nella sezione 4 del calcolatore, nel riquadro richiudibile **"Gestisci catalogo farine"**. Una lista a tendina contiene tutte le farine; per quella selezionata vengono mostrati W, proteine e tipologia, con i pulsanti:
+
+- **Preferita:** mette o toglie la farina dai preferiti (anche per quelle predefinite). I preferiti compaiono in cima alle liste;
+- **Modifica** ed **Elimina:** solo per le farine personalizzate.
+
+Con il pulsante **Nuova Farina** si aggiunge una farina personalizzata, che viene subito selezionata nel catalogo.
 
 Ogni farina contiene: nome, proteine, W stimato (calcolato dalle proteine), tipologia e preferito.
 
 ## 📚 Archivio Ricette
 
-Tutte le ricette possono essere salvate localmente. Per ogni ricetta vengono memorizzati:
+L'archivio è una sezione a parte, raggiungibile dal menu in alto (**Calcolatore** / **Archivio**, con il numero di ricette salvate). Le due sezioni hanno un proprio indirizzo (`#calcolatore` e `#archivio`), quindi funzionano anche il tasto "Indietro" del browser e i segnalibri.
+
+Nell'archivio:
+
+- ogni ricetta è una riga compatta (metodo, data, panetti, idratazione, W e stelle) che si apre con un tocco per mostrare ingredienti, valutazione, note e pulsanti;
+- si può **cercare** per farina, note o data;
+- si può **filtrare** per metodo (diretto / indiretto);
+- si può **ordinare** per più recenti, meno recenti o valutazione;
+- vengono mostrate 10 ricette alla volta, con il pulsante **Mostra altre**.
+
+Tutte le ricette vengono salvate localmente. Per ogni ricetta vengono memorizzati:
 
 - data
 - metodo (e tipo/percentuale di prefermento per l'indiretto)
@@ -152,7 +167,7 @@ Tutte le ricette possono essere salvate localmente. Per ogni ricetta vengono mem
 - note personali
 - tutti i parametri del calcolatore e il blend
 
-Il pulsante **Carica** rimette nel calcolatore tutti i parametri e il blend di una ricetta salvata. Per le ricette salvate con versioni precedenti alla 6.2 vengono ripristinati solo i parametri principali (panetti, peso, idratazione, sale, olio, metodo).
+Il pulsante **Carica** riporta al calcolatore e rimette tutti i parametri e il blend di una ricetta salvata. Per le ricette salvate con versioni precedenti alla 6.2 vengono ripristinati solo i parametri principali (panetti, peso, idratazione, sale, olio, metodo).
 
 ## 🔄 Backup dei dati
 
@@ -221,6 +236,11 @@ Il valore corretto è più vicino al comportamento reale dell'impasto.
 - LocalStorage
 - Service Worker
 - Progressive Web App
+
+## 📝 Novità versione 6.4
+
+- **Archivio in una sezione a parte:** menu Calcolatore / Archivio in alto, con ricerca, filtro per metodo, ordinamento e righe compatte che si aprono con un tocco.
+- **Catalogo farine a tendina:** spostato nella sezione 4, in un riquadro richiudibile, al posto della griglia di schede.
 
 ## 📝 Novità versione 6.3
 

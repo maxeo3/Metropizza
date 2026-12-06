@@ -9,6 +9,10 @@
   <!-- Font Awesome -->
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
   
+  <style>
+    /* Nasconde la freccia predefinita dei <details> dell'archivio (Safari/iOS) */
+    #historyGrid summary::-webkit-details-marker { display: none; }
+  </style>
   <link rel="manifest" href="manifest.json">
   <meta name="theme-color" content="#0f172a">
   <link rel="icon" href="icon.svg" type="image/svg+xml">
@@ -34,15 +38,21 @@
           <p class="text-xs text-slate-400">Multi-Blend & Smart W-Engine</p>
         </div>
       </div>
-      <span class="text-xs bg-amber-500/10 text-amber-400 border border-amber-500/20 px-3 py-1 rounded-full font-mono">
-        v6.3 Blend
-      </span>
+      <div class="flex items-center gap-3">
+        <nav class="flex bg-slate-900 border border-slate-700 rounded-xl p-1 text-xs font-medium">
+          <a href="#calcolatore" id="navCalc" class="px-3 py-1.5 rounded-lg"><i class="fa-solid fa-calculator"></i><span class="hidden sm:inline"> Calcolatore</span></a>
+          <a href="#archivio" id="navArchive" class="px-3 py-1.5 rounded-lg"><i class="fa-solid fa-box-archive"></i><span class="hidden sm:inline"> Archivio</span> <span id="navArchiveCount" class="ml-0.5 font-mono">0</span></a>
+        </nav>
+        <span class="hidden md:inline text-xs bg-amber-500/10 text-amber-400 border border-amber-500/20 px-3 py-1 rounded-full font-mono">
+          v6.4
+        </span>
+      </div>
     </div>
   </header>
 
   <main class="flex-grow max-w-6xl w-full mx-auto p-4 md:p-6 space-y-8">
 
-    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+    <div id="viewCalc" class="grid grid-cols-1 lg:grid-cols-12 gap-6">
 
       <!-- Form Parametri (Colonna Sinistra) -->
       <section class="lg:col-span-7 space-y-6">
@@ -143,6 +153,23 @@
           <button type="button" id="addBlendRowBtn" class="w-full py-2 bg-slate-900 border border-slate-700 rounded-xl text-xs text-amber-400 font-medium hover:bg-slate-800 transition">
             <i class="fa-solid fa-circle-plus"></i> Aggiungi un'altra farina al mix
           </button>
+
+          <!-- Catalogo farine compatto -->
+          <details id="catalogDetails" class="bg-slate-900/60 border border-slate-700/60 rounded-xl">
+            <summary class="cursor-pointer select-none px-3 py-2 text-xs font-medium text-slate-300 flex items-center gap-2">
+              <i class="fa-solid fa-star text-amber-500"></i> Gestisci catalogo farine <span id="catalogCount" class="font-mono text-slate-500"></span>
+            </summary>
+            <div class="px-3 pb-3 space-y-3">
+              <select id="catalogSelect" class="w-full bg-slate-900 text-white text-xs border border-slate-700 rounded-lg p-2"></select>
+              <div id="catalogInfo" class="text-[11px] text-slate-400"></div>
+              <div class="grid grid-cols-3 gap-2">
+                <button type="button" id="catFavBtn" class="py-1.5 rounded-lg bg-slate-900 border border-slate-700 text-xs text-amber-400 hover:bg-slate-800"></button>
+                <button type="button" id="catEditBtn" class="py-1.5 rounded-lg bg-slate-900 border border-slate-700 text-xs text-slate-200 hover:bg-slate-800 disabled:opacity-40 disabled:cursor-not-allowed"><i class="fa-solid fa-pen"></i> Modifica</button>
+                <button type="button" id="catDeleteBtn" class="py-1.5 rounded-lg bg-slate-900 border border-slate-700 text-xs text-red-400 hover:bg-slate-800 disabled:opacity-40 disabled:cursor-not-allowed"><i class="fa-solid fa-trash"></i> Elimina</button>
+              </div>
+              <p class="text-[10px] text-slate-500">Le farine preferite compaiono in cima alle liste. Le farine predefinite non si possono modificare o eliminare.</p>
+            </div>
+          </details>
         </div>
 
       </section>
@@ -216,30 +243,39 @@
       </div>
     </div>
 
-    <!-- CATALOGO COMPLETO & PREFERITI (GESTIONE RAPIDA) -->
-    <section class="bg-slate-800/40 border border-slate-700/50 rounded-3xl p-6 backdrop-blur space-y-4">
-      <div class="flex justify-between items-center border-b border-slate-700/50 pb-3">
-        <h2 class="text-base font-bold text-slate-100"><i class="fa-solid fa-star text-amber-500"></i> Gestione Catalogo & Preferiti</h2>
-        <span class="text-xs text-slate-400">Clicca sulla stella per metterle in cima</span>
-      </div>
-      <div id="catalogList" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3"></div>
-    </section>
-
-    <!-- STORICO -->
-    <section class="bg-slate-800/40 border border-slate-700/50 rounded-3xl p-6 backdrop-blur space-y-6">
-      <div class="flex justify-between items-center border-b border-slate-700/50 pb-4">
+    <!-- ARCHIVIO RICETTE (vista separata) -->
+    <section id="viewArchive" class="hidden space-y-4">
+      <div class="flex flex-wrap justify-between items-center gap-3">
         <div>
-          <h2 class="text-lg font-bold text-slate-100 flex items-center gap-2"><i class="fa-solid fa-box-archive text-amber-500"></i> Archivio Ricette & Note</h2>
-          <p class="text-xs text-slate-400">Storico impasti salvati con stelle e note</p>
+          <h2 class="text-lg font-bold text-slate-100 flex items-center gap-2"><i class="fa-solid fa-box-archive text-amber-500"></i> Archivio Ricette</h2>
+          <p id="historyCountBadge" class="text-xs text-slate-400">0 ricette</p>
         </div>
-        <div class="flex flex-wrap items-center justify-end gap-2">
-          <span id="historyCountBadge" class="text-xs bg-slate-800 border border-slate-700 px-3 py-1 rounded-full font-mono text-amber-400">0 Ricette</span>
-          <button type="button" id="exportDataBtn" class="text-xs bg-slate-900 border border-slate-700 text-slate-200 px-3 py-1 rounded-lg hover:bg-slate-800"><i class="fa-solid fa-download text-amber-400"></i> Esporta</button>
-          <button type="button" id="importDataBtn" class="text-xs bg-slate-900 border border-slate-700 text-slate-200 px-3 py-1 rounded-lg hover:bg-slate-800"><i class="fa-solid fa-upload text-amber-400"></i> Importa</button>
+        <div class="flex gap-2">
+          <button type="button" id="exportDataBtn" class="text-xs bg-slate-900 border border-slate-700 text-slate-200 px-3 py-1.5 rounded-lg hover:bg-slate-800"><i class="fa-solid fa-download text-amber-400"></i> Esporta</button>
+          <button type="button" id="importDataBtn" class="text-xs bg-slate-900 border border-slate-700 text-slate-200 px-3 py-1.5 rounded-lg hover:bg-slate-800"><i class="fa-solid fa-upload text-amber-400"></i> Importa</button>
           <input type="file" id="importFileInput" accept="application/json,.json" class="hidden">
         </div>
       </div>
-      <div id="historyGrid" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-4 gap-2">
+        <div class="relative sm:col-span-2">
+          <i class="fa-solid fa-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-slate-500 text-xs"></i>
+          <input type="search" id="archiveSearch" placeholder="Cerca per farina o note..." class="w-full bg-slate-900 border border-slate-700 rounded-xl pl-8 pr-3 py-2 text-white text-xs">
+        </div>
+        <select id="archiveMethod" class="bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-white text-xs">
+          <option value="all">Tutti i metodi</option>
+          <option value="direct">Diretto</option>
+          <option value="indirect">Indiretto</option>
+        </select>
+        <select id="archiveSort" class="bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-white text-xs">
+          <option value="newest">Più recenti</option>
+          <option value="oldest">Meno recenti</option>
+          <option value="rating">Valutazione</option>
+        </select>
+      </div>
+
+      <div id="historyGrid" class="space-y-2"></div>
+      <button type="button" id="archiveMoreBtn" class="hidden w-full py-2 bg-slate-900 border border-slate-700 rounded-xl text-xs text-amber-400 font-medium hover:bg-slate-800">Mostra altre</button>
     </section>
 
   </main>
@@ -348,7 +384,10 @@
     const modalFlourType = document.getElementById('modalFlourType');
     const blendRowsContainer = document.getElementById('blendRowsContainer');
     const addBlendRowBtn = document.getElementById('addBlendRowBtn');
-    const catalogList = document.getElementById('catalogList');
+    let catalogSelectedId = null;   // farina selezionata nella tendina del catalogo
+    const ARCHIVE_PAGE_SIZE = 10;
+    let archiveLimit = ARCHIVE_PAGE_SIZE;
+    const openRecipeIds = new Set(); // ricette espanse nell'archivio
 
     function getAllFlours() {
       // Ordina mettendo i preferiti in cima
@@ -367,24 +406,27 @@
     // --- GESTIONE CATALOGO & PREFERITI ---
     function renderCatalog() {
       const all = getAllFlours();
-      catalogList.innerHTML = all.map(f => `
-        <div class="bg-slate-900 border border-slate-700/60 rounded-xl p-3 flex justify-between items-center text-xs">
-          <div>
-            <div class="flex items-center gap-1.5">
-              <button onclick="toggleFavorite('${f.id}')" class="text-amber-400 hover:scale-110 transition"><i class="fa-${f.favorite ? 'solid' : 'regular'} fa-star"></i></button>
-              <strong class="text-slate-200">${escapeHtml(f.name)}</strong>
-            </div>
-            <span class="text-[10px] text-slate-400">${escapeHtml(f.w)} - Prot: ${escapeHtml(f.protein)} - ${FLOUR_TYPE_LABELS[f.type] || FLOUR_TYPE_LABELS.raffinata}</span>
-          </div>
-          ${!defaultFlours.some(df => df.id === f.id) ? `
-            <div class="flex gap-1.5">
-              <button onclick="openEditFlour('${f.id}')" class="text-amber-400 p-1"><i class="fa-solid fa-pen"></i></button>
-              <button onclick="deleteCatalogFlour('${f.id}')" class="text-red-400 p-1"><i class="fa-solid fa-trash"></i></button>
-            </div>
-          ` : '<span class="text-[9px] bg-slate-800 text-slate-400 px-1.5 py-0.5 rounded">Default</span>'}
-        </div>
-      `).join('');
+      if (!all.some(f => f.id === catalogSelectedId)) catalogSelectedId = all[0].id;
+      catalogCount.textContent = `(${all.length})`;
+      catalogSelect.innerHTML = all.map(f =>
+        `<option value="${f.id}" ${f.id === catalogSelectedId ? 'selected' : ''}>${f.favorite ? '⭐ ' : ''}${escapeHtml(f.name)} (${escapeHtml(f.w)})</option>`
+      ).join('');
+
+      const f = all.find(x => x.id === catalogSelectedId);
+      const isDefault = defaultFlours.some(df => df.id === f.id);
+      catalogInfo.innerHTML = `${escapeHtml(f.w)} · Proteine ${escapeHtml(f.protein)} · ${FLOUR_TYPE_LABELS[f.type] || FLOUR_TYPE_LABELS.raffinata}`
+        + (isDefault ? ' · <span class="bg-slate-800 text-slate-400 px-1.5 py-0.5 rounded">Predefinita</span>' : '');
+      catFavBtn.innerHTML = f.favorite
+        ? '<i class="fa-solid fa-star"></i> Preferita'
+        : '<i class="fa-regular fa-star"></i> Preferita';
+      catEditBtn.disabled = isDefault;
+      catDeleteBtn.disabled = isDefault;
     }
+
+    catalogSelect.onchange = () => { catalogSelectedId = catalogSelect.value; renderCatalog(); };
+    catFavBtn.onclick = () => toggleFavorite(catalogSelectedId);
+    catEditBtn.onclick = () => openEditFlour(catalogSelectedId);
+    catDeleteBtn.onclick = () => deleteCatalogFlour(catalogSelectedId);
 
     window.toggleFavorite = (id) => {
       const def = defaultFlours.find(f => f.id === id);
@@ -446,7 +488,9 @@
         const item = customFlours.find(f => f.id === editingId);
         if (item) { item.name = name; item.wNum = calcW; item.w = 'W ' + calcW; item.protein = protVal + '%'; item.type = flourType; }
       } else {
-        customFlours.push({ id: 'custom_' + Date.now(), name, wNum: calcW, w: 'W ' + calcW, protein: protVal + '%', type: flourType, favorite: true });
+        const newId = 'custom_' + Date.now();
+        customFlours.push({ id: newId, name, wNum: calcW, w: 'W ' + calcW, protein: protVal + '%', type: flourType, favorite: true });
+        catalogSelectedId = newId;
       }
 
       saveJSON('metropizza_flours', customFlours);
@@ -852,49 +896,114 @@
       });
       saveJSON('metropizza_recipes', savedRecipes);
       renderHistory();
-      alert("RICETTA SALVATA");
+      alert("Ricetta salvata nell'Archivio.");
     };
 
+    const recipeTime = (rec) => parseInt(String(rec.id).replace(/\D/g, '')) || 0;
+
     function renderHistory() {
-      historyCountBadge.textContent = `${savedRecipes.length} Ricette`;
-      if (savedRecipes.length === 0) {
-        historyGrid.innerHTML = `<div class="col-span-full py-6 text-center text-slate-500 text-xs">Nessuna ricetta salvata.</div>`;
+      // Ricorda quali schede sono aperte prima di ridisegnare la lista
+      historyGrid.querySelectorAll('details[data-id]').forEach(d => setRecipeOpen(d.dataset.id, d.open));
+
+      const n = savedRecipes.length;
+      navArchiveCount.textContent = n;
+      historyCountBadge.textContent = n === 1 ? '1 ricetta salvata' : `${n} ricette salvate`;
+
+      const query = archiveSearch.value.trim().toLowerCase();
+      const methodFilter = archiveMethod.value;
+      let list = savedRecipes.filter(rec => {
+        const d = rec.data;
+        if (methodFilter !== 'all' && d.method !== methodFilter) return false;
+        if (!query) return true;
+        return `${d.blendDesc || ''} ${rec.comment || ''} ${rec.date || ''}`.toLowerCase().includes(query);
+      });
+
+      const sort = archiveSort.value;
+      list.sort((a, b) => {
+        if (sort === 'oldest') return recipeTime(a) - recipeTime(b);
+        if (sort === 'rating') return (b.rating || 0) - (a.rating || 0) || recipeTime(b) - recipeTime(a);
+        return recipeTime(b) - recipeTime(a);
+      });
+
+      if (list.length === 0) {
+        historyGrid.innerHTML = `<div class="py-10 text-center text-slate-500 text-xs">${n === 0 ? 'Nessuna ricetta salvata. Salvane una dal Calcolatore.' : 'Nessuna ricetta corrisponde alla ricerca.'}</div>`;
+        archiveMoreBtn.classList.add('hidden');
         return;
       }
-      historyGrid.innerHTML = savedRecipes.map(rec => {
+
+      const visible = list.slice(0, archiveLimit);
+      archiveMoreBtn.classList.toggle('hidden', list.length <= archiveLimit);
+      archiveMoreBtn.textContent = `Mostra altre (${list.length - archiveLimit})`;
+
+      const stars = (rating) => [1, 2, 3, 4, 5].map(s => `<i class="fa-${s <= rating ? 'solid' : 'regular'} fa-star"></i>`).join('');
+
+      historyGrid.innerHTML = visible.map(rec => {
         const d = rec.data;
+        const id = escapeHtml(rec.id);
         const methodLabel = METHOD_LABELS[d.method] || d.method;
         const prefLabel = d.preferment ? ` · ${d.preferment.type} ${d.preferment.pct}%` : '';
         return `
-        <div class="bg-slate-900/90 border border-slate-700/60 rounded-2xl p-4 space-y-3">
-          <div class="flex justify-between items-start border-b border-slate-800 pb-2">
-            <div>
-              <span class="text-[10px] font-mono text-amber-400 uppercase">${escapeHtml(methodLabel + prefLabel)}</span>
-              <h4 class="text-xs font-bold text-slate-200">${escapeHtml(d.numBalls)} panetti da ${escapeHtml(d.ballWeight)}g (${escapeHtml(d.totalWeight)}g)</h4>
-              <p class="text-[10px] text-slate-400">Blend: ${escapeHtml(d.blendDesc)} (Media: W ${escapeHtml(d.blendW)})</p>
+        <details data-id="${id}" class="bg-slate-900/90 border border-slate-700/60 rounded-xl group" ${openRecipeIds.has(rec.id) ? 'open' : ''} ontoggle="setRecipeOpen('${id}', this.open)">
+          <summary class="cursor-pointer select-none list-none p-3 flex items-center gap-3">
+            <i class="fa-solid fa-chevron-right text-slate-500 text-[10px] transition-transform group-open:rotate-90"></i>
+            <div class="flex-grow min-w-0">
+              <div class="flex items-center gap-2 text-[10px]">
+                <span class="font-mono text-amber-400 uppercase">${escapeHtml(methodLabel + prefLabel)}</span>
+                <span class="text-slate-500">${escapeHtml(rec.date)}</span>
+              </div>
+              <div class="text-xs font-bold text-slate-200 truncate">${escapeHtml(d.numBalls)} × ${escapeHtml(d.ballWeight)}g · Idro ${escapeHtml(d.hydration)}% · W ${escapeHtml(d.blendW)}</div>
             </div>
-            <div class="text-right shrink-0">
-              <span class="text-[10px] text-slate-500">${escapeHtml(rec.date)}</span>
-              <div class="flex justify-end gap-2 mt-1">
-                <button onclick="loadRecipe('${escapeHtml(rec.id)}')" title="Carica nel calcolatore" class="text-emerald-400 hover:text-emerald-300 text-xs"><i class="fa-solid fa-arrow-rotate-left"></i> Carica</button>
-                <button onclick="deleteRecipe('${escapeHtml(rec.id)}')" title="Elimina" class="text-red-400 hover:text-red-300 text-xs"><i class="fa-solid fa-trash"></i></button>
+            <div class="text-amber-400 text-[10px] shrink-0">${stars(rec.rating || 0)}</div>
+          </summary>
+          <div class="px-3 pb-3 space-y-3 border-t border-slate-800 pt-3">
+            <p class="text-[11px] text-slate-400">Blend: ${escapeHtml(d.blendDesc)}</p>
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-1 text-[11px] bg-slate-950 p-2 rounded-xl border border-slate-800">
+              <div>Totale: <strong>${escapeHtml(d.totalWeight)}g</strong></div>
+              <div>Farina: <strong>${Math.round(d.flourTot || 0)}g</strong></div>
+              <div>Acqua: <strong>${Math.round(d.waterTot || 0)}g</strong></div>
+              <div>Sale: <strong>${(d.saltTot || 0).toFixed(1)}g</strong></div>
+              <div>${YEAST_LABELS[d.yeastType] || 'Lievito'}: <strong>${(d.yeastTot || 0).toFixed(2)}g</strong></div>
+              <div>Olio: <strong>${(d.oilTot || 0).toFixed(1)}g</strong></div>
+              <div>Tempo: <strong>${escapeHtml(d.totalHours ?? '-')}h</strong></div>
+            </div>
+            <div class="flex items-center justify-between gap-2">
+              <div class="flex gap-1 text-amber-400 text-base">
+                ${[1, 2, 3, 4, 5].map(s => `<i class="fa-${s <= rec.rating ? 'solid' : 'regular'} fa-star cursor-pointer" onclick="rateRecipe('${id}', ${s})"></i>`).join('')}
+              </div>
+              <div class="flex gap-2">
+                <button onclick="loadRecipe('${id}')" title="Carica nel calcolatore" class="text-xs px-2.5 py-1 rounded-lg bg-emerald-500/10 border border-emerald-500/30 text-emerald-400 hover:bg-emerald-500/20"><i class="fa-solid fa-arrow-rotate-left"></i> Carica</button>
+                <button onclick="deleteRecipe('${id}')" title="Elimina" class="text-xs px-2.5 py-1 rounded-lg bg-red-500/10 border border-red-500/30 text-red-400 hover:bg-red-500/20"><i class="fa-solid fa-trash"></i></button>
               </div>
             </div>
+            <textarea onchange="updateComment('${id}', this.value)" placeholder="Note di assaggio..." class="w-full bg-slate-950 border border-slate-800 rounded-xl p-2 text-xs text-slate-200 resize-none h-14">${escapeHtml(rec.comment)}</textarea>
           </div>
-          <div class="grid grid-cols-2 gap-1 text-[11px] bg-slate-950 p-2 rounded-xl border border-slate-800">
-            <div>Idro: <strong>${escapeHtml(d.hydration)}%</strong></div>
-            <div>Farina: <strong>${Math.round(d.flourTot || 0)}g</strong></div>
-            <div>Acqua: <strong>${Math.round(d.waterTot || 0)}g</strong></div>
-            <div>${YEAST_LABELS[d.yeastType] || 'Lievito'}: <strong>${(d.yeastTot || 0).toFixed(2)}g</strong></div>
-          </div>
-          <div class="flex gap-1 text-amber-400 text-sm">
-            ${[1, 2, 3, 4, 5].map(s => `<i class="fa-${s <= rec.rating ? 'solid' : 'regular'} fa-star cursor-pointer" onclick="rateRecipe('${escapeHtml(rec.id)}', ${s})"></i>`).join('')}
-          </div>
-          <textarea onchange="updateComment('${escapeHtml(rec.id)}', this.value)" placeholder="Note di assaggio..." class="w-full bg-slate-950 border border-slate-800 rounded-xl p-2 text-xs text-slate-200 resize-none h-12">${escapeHtml(rec.comment)}</textarea>
-        </div>
+        </details>
       `;
       }).join('');
     }
+
+    window.setRecipeOpen = (id, open) => {
+      if (open) openRecipeIds.add(id); else openRecipeIds.delete(id);
+    };
+
+    archiveSearch.oninput = () => { archiveLimit = ARCHIVE_PAGE_SIZE; renderHistory(); };
+    archiveMethod.onchange = () => { archiveLimit = ARCHIVE_PAGE_SIZE; renderHistory(); };
+    archiveSort.onchange = () => { archiveLimit = ARCHIVE_PAGE_SIZE; renderHistory(); };
+    archiveMoreBtn.onclick = () => { archiveLimit += ARCHIVE_PAGE_SIZE; renderHistory(); };
+
+    // --- NAVIGAZIONE TRA LE VISTE (#calcolatore / #archivio) ---
+    const NAV_ACTIVE = 'px-3 py-1.5 rounded-lg bg-amber-500 text-slate-950';
+    const NAV_INACTIVE = 'px-3 py-1.5 rounded-lg text-slate-300 hover:text-white';
+
+    function showView() {
+      const archive = location.hash === '#archivio';
+      viewCalc.classList.toggle('hidden', archive);
+      viewArchive.classList.toggle('hidden', !archive);
+      navCalc.className = archive ? NAV_INACTIVE : NAV_ACTIVE;
+      navArchive.className = archive ? NAV_ACTIVE : NAV_INACTIVE;
+      window.scrollTo({ top: 0 });
+    }
+    window.addEventListener('hashchange', showView);
 
     window.rateRecipe = (id, r) => {
       const item = savedRecipes.find(x => x.id === id);
@@ -928,7 +1037,7 @@
 
       renderBlendRows();
       setMethod(method);
-      window.scrollTo({ top: 0, behavior: 'smooth' });
+      location.hash = '#calcolatore';
       if (!blendRestored) {
         alert("Parametri caricati. Il blend di farine non è stato ripristinato (ricetta salvata con una versione precedente o farina non più in catalogo): controllalo nella sezione 4.");
       }
@@ -1019,7 +1128,7 @@
 
     // Ricalcolo live per tutti i parametri (esclusi il modale farine e il file di import)
     document.querySelectorAll('input, select').forEach(el => {
-      if (!flourModal.contains(el) && el !== importFileInput) el.oninput = calculate;
+      if (!flourModal.contains(el) && !viewArchive.contains(el) && !catalogDetails.contains(el)) el.oninput = calculate;
     });
     prefermentType.onchange = calculate;
 
@@ -1028,6 +1137,7 @@
     renderBlendRows();
     setMethod(method);
     renderHistory();
+    showView();
   </script>
 </body>
 </html>
