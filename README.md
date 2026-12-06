@@ -2,7 +2,7 @@
 
 Calcolatore professionale per impasti pizza con supporto Blend Farine, calcolo automatico del lievito, metodo diretto e indiretto, archivio ricette e gestione catalogo farine.
 
-![version](https://img.shields.io/badge/version-6.4-orange) ![PWA](https://img.shields.io/badge/PWA-enabled-green) ![offline](https://img.shields.io/badge/offline-ready-blue)
+![version](https://img.shields.io/badge/version-6.5-orange) ![PWA](https://img.shields.io/badge/PWA-enabled-green) ![offline](https://img.shields.io/badge/offline-ready-blue)
 
 ## 📋 Panoramica
 
@@ -178,6 +178,15 @@ Dall'archivio ricette:
 
 Utile per non perdere i dati quando si svuota la cache del browser o si cambia dispositivo.
 
+## ☀️ Schermo sempre attivo
+
+Il pulsante con il sole/la luna in alto tiene acceso lo schermo mentre l'app è aperta, così puoi seguire la ricetta senza che il telefono si spenga.
+
+- La scelta viene ricordata alla riapertura dell'app.
+- Il blocco vale solo mentre MetroPizza è in primo piano: se cambi app o blocchi il telefono il sistema lo rilascia, e l'app lo richiede di nuovo quando ci torni.
+- Usa la Screen Wake Lock API: funziona su Chrome/Edge per Android e desktop e su Safari per iPhone/iPad (iOS 16.4 o successivo; nelle app aggiunte alla schermata Home serve iOS 18.4 o successivo). Richiede che l'app sia aperta da un indirizzo `https://`. Sui browser che non la supportano il pulsante non compare.
+- Con il risparmio energetico attivo, alcuni telefoni possono rifiutare la richiesta: in quel caso compare un avviso.
+
 ## 📱 Progressive Web App
 
 L'app può essere installata su smartphone, tablet e desktop e funziona offline grazie a `manifest.json`, `sw.js` e alle icone locali (`icon.svg`, `icon-192.png`, `icon-512.png`).
@@ -201,6 +210,7 @@ I dati vengono salvati tramite LocalStorage. Nessun dato viene inviato a server 
 | `metropizza_blend`         | Blend attivo                      |
 | `metropizza_recipes`       | Ricette salvate, valutazioni e note |
 | `metropizza_params`        | Ultimi parametri del calcolatore  |
+| `metropizza_keep_awake`    | Preferenza "schermo sempre attivo" |
 
 Se i dati salvati risultano danneggiati, l'app riparte con i valori predefiniti invece di bloccarsi.
 
@@ -236,6 +246,10 @@ Il valore corretto è più vicino al comportamento reale dell'impasto.
 - LocalStorage
 - Service Worker
 - Progressive Web App
+
+## 📝 Novità versione 6.5
+
+- **Schermo sempre attivo:** pulsante nell'intestazione per non far spegnere il telefono mentre segui la ricetta.
 
 ## 📝 Novità versione 6.4
 
